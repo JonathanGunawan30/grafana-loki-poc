@@ -276,20 +276,22 @@
         }
       }
     },
-    "/reviews": {
+    "/products/{productID}/reviews": {
       "get": {
-        "tags" : ["Reviews API"],
+        "tags": [
+          "Products API"
+        ],
         "description": "List all reviews",
         "summary": "List all reviews",
         "responses": {
           "200": {
             "description": "Success get all reviews",
             "content": {
-              "application/json" : {
+              "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code" : {
+                    "code": {
                       "type": "number"
                     },
                     "status": {
@@ -297,8 +299,8 @@
                     },
                     "data": {
                       "type": "array",
-                      "items" : {
-                        "$ref" : "#/components/schemas/Review"
+                      "items": {
+                        "$ref": "#/components/schemas/Review"
                       }
                     }
                   }
@@ -307,7 +309,9 @@
             }
           }
         }
-      },
+      }
+    },
+    "/reviews": {
       "post" : {
         "tags": ["Reviews API"],
         "description": "Create new review",
@@ -501,7 +505,7 @@
             "type": "number"
           },
           "stock": {
-            "type": "string"
+            "type": "number"
           }
         }
       },

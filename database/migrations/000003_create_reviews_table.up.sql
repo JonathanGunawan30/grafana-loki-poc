@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS reviews(
-    id INT PRIMARY KEY NOT NULL,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     user_id INT NOT NULL,
     product_id INT NOT NULL,
     rating TINYINT NOT NULL,

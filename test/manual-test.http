@@ -1,0 +1,107 @@
+@host = http://localhost:3000
+@api_key = X-RAHASIA-KEY
+@user_id = 1
+
+### User Registration
+POST {{host}}/api/users/register
+Content-Type: application/json
+
+{
+  "name": "Jonathan Gunawan",
+  "email": "jonathangunawan@example.com",
+  "password": "rahasia"
+}
+
+> {%
+    client.global.set("user_id", response.body.data.id);
+%}
+
+### Get All Users
+GET {{host}}/api/users
+Accept: application/json
+
+### Create Product
+POST {{host}}/api/products
+Content-Type: application/json
+X-API-Key: {{api_key}}
+X-User-ID: {{user_id}}
+
+{
+  "name": "Mechanical Keyboard Keychron K2",
+  "description": "Compact mechanical keyboard with RGB",
+  "price": 1000000,
+  "stock": 10
+}
+
+> {%
+    client.global.set("product_id", response.body.data.id);
+%}
+
+### Get All Products
+GET {{host}}/api/products
+Accept: application/json
+
+### Get Product Detail
+GET {{host}}/api/products/{{product_id}}
+Accept: application/json
+
+### Update Product
+PUT {{host}}/api/products/{{product_id}}
+Content-Type: application/json
+X-API-Key: {{api_key}}
+X-User-ID: {{user_id}}
+
+{
+  "name": "Mechanical Keyboard Keychron K2 V2",
+  "description": "Updated description",
+  "price": 1000000,
+  "stock": 10
+}
+
+### Delete Product
+DELETE {{host}}/api/products/{{product_id}}
+Accept: application/json
+X-API-Key: {{api_key}}
+X-User-ID: {{user_id}}
+
+### Get All Reviews by Product
+GET {{host}}/api/products/{{product_id}}/reviews
+Accept: application/json
+
+### Create Review
+POST {{host}}/api/reviews
+Content-Type: application/json
+X-API-Key: {{api_key}}
+X-User-ID: {{user_id}}
+
+{
+  "product_id": {{product_id}},
+  "rating": 5,
+  "comment": "Keyboard yang sangat nyaman dipakai"
+}
+
+> {%
+    client.global.set("review_id", response.body.data.id);
+%}
+
+### Get Review Detail
+GET {{host}}/api/reviews/{{review_id}}
+Accept: application/json
+
+### Update Review
+PUT {{host}}/api/reviews/{{review_id}}
+Content-Type: application/json
+X-API-Key: {{api_key}}
+X-User-ID: {{user_id}}
+
+{
+  "rating": 4,
+  "product_id": 10,
+  "comment": "Bagus tapi agak berat"
+}
+
+### Delete Review
+DELETE {{host}}/api/reviews/{{review_id}}
+Accept: application/json
+X-API-Key: {{api_key}}
+X-User-ID: {{user_id}}
