@@ -9,6 +9,8 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    labels:
+      - "app=grafana-loki-poc"
 
   db:
     image: mysql:8.0
@@ -16,7 +18,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
     ports:
-      - "${DB_PORT}:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -25,5 +27,51 @@ services:
       timeout: 5s
       retries: 5
 
+  loki:
+    image: grafana/loki:3.5.0
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki_data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.9.0
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command: run /etc/alloy/config.alloy
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  loadgen:
+    image: alpine/curl:8.14.1 # ponytail: tiny image, just needs curl & sh
+    volumes:
+      - ./loadgen/run.sh:/run.sh:ro
+    entrypoint: ["sh", "/run.sh"]
+    environment:
+      - DELAY=3
+    depends_on:
+      - app
+    restart: unless-stopped
+
 volumes:
   mysql_data:
+  loki_data:
+  grafana_data:
